@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the AI Infra Helper artifact structure.
+"""Validate the My AI Brain artifact structure.
 
 The checks are intentionally lightweight: they prevent common placement,
 naming, and staging mistakes without imposing project-specific workflows.
@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 ROOT_ALLOWED_DIRS = {".git", "docs", "logs", "patches", "scripts"}
@@ -29,16 +30,22 @@ BANNED_TOP_LEVEL_DIRS = {
 }
 
 DOCS_ALLOWED_DIRS = {
+    "code-walkthroughs",
     "designs",
+    "postmortems",
     "rca",
     "research",
     "reviews",
+    "roadmaps",
     "runbooks",
+    "selections",
     "templates",
+    "test-plans",
     "test-reports",
+    "user-guides",
 }
 DOCS_REQUIRED_DIRS = DOCS_ALLOWED_DIRS
-DOCS_ALLOWED_ASSET_DIRS = {"research": {"assets"}}
+DOCS_WITH_ASSETS = DOCS_ALLOWED_DIRS - {"templates"}
 ASSET_EXTENSIONS = {".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 
 DATED_DOCUMENT_RE = re.compile(
@@ -46,6 +53,8 @@ DATED_DOCUMENT_RE = re.compile(
 )
 RUNBOOK_RE = re.compile(r"^[a-z0-9][a-z0-9-]*(?:-(?:en|zh))?\.md$")
 TEMPLATE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-template-(?:en|zh)\.md$")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+LINK_RE = re.compile(r'\[[^\]\n]*\]\((<[^>\n]+>|[^\s)]+)(?:\s+"[^"]*")?\)')
 
 RAW_EXTENSIONS = {".err", ".log", ".out", ".tar", ".tgz", ".zip"}
 PATCH_ARCHIVE_EXTENSIONS = {".tar", ".tar.gz", ".tgz", ".zip"}
@@ -86,12 +95,46 @@ def validate_root(root: Path, errors: list[str], warnings: list[str]) -> None:
                 errors.append(f"banned top-level directory exists: {name}/")
             elif name not in ROOT_ALLOWED_DIRS:
                 errors.append(f"unknown top-level directory: {name}/")
+        elif name in {"README.md", "CLAUDE.md"} and child.is_file():
+            validate_links(root, child, errors)
         elif (
             child.is_file()
             and name not in ROOT_ALLOWED_FILES
             and not any(name.endswith(suffix) for suffix in IGNORED_TOP_LEVEL_FILE_SUFFIXES)
         ):
             warnings.append(f"unexpected top-level file: {name}")
+
+
+def validate_links(root: Path, path: Path, errors: list[str]) -> None:
+    """Check inline Markdown link and image paths, not examples or anchors."""
+    content = path.read_text(encoding="utf-8")
+    content = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), content, flags=re.S)
+    fence = ""
+    repo = root.resolve()
+    for number, line in enumerate(content.splitlines(), 1):
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().rstrip(fence[0]):
+                fence = ""
+            continue
+        marker = FENCE_RE.match(line)
+        if marker:
+            fence = marker[1]
+            continue
+        line = re.sub(r"(`+).*?\1", "", line)
+        for target in LINK_RE.findall(line):
+            url = urlsplit(target.strip("<>"))
+            if url.scheme or url.netloc or not url.path:
+                continue
+            dest = unquote(url.path)
+            if "YYYY-MM-DD" in dest or "{" in dest or dest == "...":
+                continue
+            resolved = (path.parent / dest).resolve()
+            if (
+                Path(dest).is_absolute()
+                or (resolved != repo and repo not in resolved.parents)
+                or not resolved.exists()
+            ):
+                errors.append(f"{path.relative_to(root)}:{number}: invalid local link: {dest}")
 
 
 def validate_docs(root: Path, errors: list[str], warnings: list[str]) -> None:
@@ -113,14 +156,14 @@ def validate_docs(root: Path, errors: list[str], warnings: list[str]) -> None:
         "runbooks": RUNBOOK_RE,
         "templates": TEMPLATE_RE,
     }
-    for category in DOCS_ALLOWED_DIRS:
+    for category in sorted(DOCS_ALLOWED_DIRS):
         category_path = docs / category
         if not category_path.is_dir():
             continue
         pattern = naming_rules.get(category, DATED_DOCUMENT_RE)
         for path in category_path.iterdir():
             if path.is_dir():
-                if path.name not in DOCS_ALLOWED_ASSET_DIRS.get(category, set()):
+                if category not in DOCS_WITH_ASSETS or path.name != "assets":
                     errors.append(
                         f"unexpected nested directory: docs/{category}/{path.name}/"
                     )
@@ -136,10 +179,19 @@ def validate_docs(root: Path, errors: list[str], warnings: list[str]) -> None:
                             f"unsupported asset file: "
                             f"docs/{category}/{path.name}/{asset.name}"
                         )
-            elif path.name != ".gitkeep" and not pattern.fullmatch(path.name):
-                warnings.append(
-                    f"non-standard document name: docs/{category}/{path.name}"
-                )
+                continue
+            if path.name == ".gitkeep":
+                continue
+            if not pattern.fullmatch(path.name):
+                warnings.append(f"non-standard document name: docs/{category}/{path.name}")
+            elif category == "templates":
+                stem, language = path.stem.rsplit("-", 1)
+                other = "en" if language == "zh" else "zh"
+                pair = category_path / f"{stem}-{other}.md"
+                if not pair.is_file():
+                    errors.append(f"missing template translation: docs/templates/{pair.name}")
+            if category in ("runbooks", "templates") and path.suffix == ".md":
+                validate_links(root, path, errors)
 
 
 def validate_staged(root: Path, errors: list[str]) -> None:

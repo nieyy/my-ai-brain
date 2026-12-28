@@ -1,67 +1,74 @@
-# RCA: <symptom>
+# RCA: \<observable symptom>
 
-**Date**: YYYY-MM-DD
-**Component / module**:
-**Status**: Investigating / Mitigated / Fixed
+> Save in `docs/rca/`. Cite the relevant run rather than copying the full log. See the [test report template](../templates/test-report-template-en.md).
+
+- **Date**: YYYY-MM-DD
+- **Authors**: \<actual human and AI contributors>
+- **Version**: v0.1
+- **Document status**: Draft / Reviewing / Locked
+- **Component / module**: \<affected area>
+- **Issue status**: Investigating / Mitigated / Fixed
+
+## Revision History
+
+| Version | Date | Authors | Summary |
+|---|---|---|---|
+| v0.1 | YYYY-MM-DD | \<actual authors> | Initial RCA. |
 
 ## 1. Symptoms
 
-What users / tests / system observed:
-
-```text
-[exact error / log / assertion]
-```
-
-Why this was surprising:
+- What users, tests, or the system observed: \<time, behavior, minimal redacted error or assertion>
+- Expected behavior and basis: \<requirement, interface, or test contract>
+- Did the behavior violate that contract? \<distinguish a product defect, protective rejection, and an incorrect expectation>
 
 ## 2. Impact
 
-- Scope:
-- Data corruption:
-- Self-healing:
-- Whether this blocks current work:
+- Scope and duration:
+- Data integrity risk and evidence:
+- Automatic recovery, conditions for recovery, and current blockers:
 
 ## 3. Minimal Context
 
-```text
-[call chain / state flow / key modules]
-```
+- Analysis baseline: \<source revision and relevant uncommitted changes>
+- Runtime identity: \<when citing runs, include artifact provenance, configuration, inputs, and Run ID; distinguish natural events, injected faults, and constructed states>
+- Key call chain or state flow: \<entry → state change → visible outcome>
+
+> A source revision does not prove which build ran. Mark unknowns; do not rerun solely to fill fields.
 
 ## 4. Root Cause Analysis
 
 ### Trigger
 
-Direct trigger:
+\<What action, state, or timing directly triggered the issue?>
 
 ### Root Cause
 
-The thing that, if fixed, prevents the issue:
+\<Trigger → incorrect state or wait → observed symptom. Connect each step to measurements or code locations, distinguishing observations, deductions, and open questions. The error location alone does not establish the cause.>
 
 ### Contributing Factors
 
-- 
+\<Which conditions amplified the impact? Which alternative explanations remain open?>
 
 ### Why not caught earlier
 
-- 
+\<Why did existing tests, monitoring, or reviews miss the issue?>
 
 ## 5. Fix
 
-**Mitigation**:
-
-**Permanent fix**:
-
-**Why this fix is correct**:
+- Mitigation: \<applied or proposed, effect, and conditions for reversal>
+- Permanent fix: \<which causal link each change removes; required safeguards and compatibility>
+- Implementation status: \<distinguish proposed, implemented, deployed, and verified changes; cite evidence>
 
 ## 6. Verification
 
-```bash
-[commands]
-```
+| Question | Criteria | Commands or steps and run records | Results and limits |
+|---|---|---|---|
+| Is the cause established? | \<observation that distinguishes competing causes> | \<existing evidence or planned steps> | \<supports / refutes / inconclusive, and why> |
+| Does the fix work? | \<assertions under the original trigger and behavior that must not change> | \<relative report link, case ID / Run ID> | \<observations or reason not run> |
 
-Result:
+> Reproduction alone does not prove the cause; a confirmed cause does not verify the fix. Reuse relevant evidence and propose only the smallest checks needed to close material gaps.
 
 ## 7. Follow-up
 
-- [ ] 
-
+- [ ] \<preventive action / owner / completion criteria and verification date>
+- Unrelated risks already found: \<track separately without expanding this fix>
