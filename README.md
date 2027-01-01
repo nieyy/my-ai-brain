@@ -9,6 +9,7 @@
 | 现在要做什么 | 先看什么 |
 |---|---|
 | 选模板、找存放位置、接续一份旧文档 | [产物管理与中英文模板索引](docs/runbooks/artifact-management-structure-zh.md) |
+| 测试中断后接手 | [测试报告 §2 当前任务检查点](docs/templates/test-report-template-zh.md) · [执行计划 §5 续跑规则](docs/templates/test-execution-plan-template-zh.md) |
 | 从需求推进到实现、验证和交付 | [AI 辅助工程工作流](docs/runbooks/ai-augmented-engineering-workflow-zh.md) |
 | 写代码、定接口、检查兼容性和失败路径 | [核心工程设计原则 R01–R10](docs/runbooks/core-engineering-design-rules-zh.md) |
 | 给同事解释设计、走读代码或提出评审意见 | [工程写作规范](docs/runbooks/engineering-writing-guidelines-zh.md) |
@@ -48,6 +49,8 @@ scripts/           仓库维护与辅助脚本
 仓库协作规则见 [CLAUDE.md](CLAUDE.md)（`AGENTS.md` 指向同一份规则）。
 
 ## 本地检查
+
+暂存检查覆盖仓库内所有路径，包括中文和含换行的文件名。常见归档、轮转或压缩日志、`perf.data`、`driver-events.jsonl`、数字分片（如 `.part-001`）、PID 文件和临时文件会被拦截。原始证据留在本地；提交脱敏摘要或必要的文本补丁。无法读取 Git 暂存区时检查失败。
 
 在仓库根目录执行，无需安装第三方 Python 包：
 

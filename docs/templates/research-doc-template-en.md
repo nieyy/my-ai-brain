@@ -1,17 +1,22 @@
-# Research: <topic>
+<!-- Template history (remove when drafting). Document versions start separately at v0.1.
+Unnumbered baseline (backfilled): a048264, 2026-12-27.
+v0.1 | 2027-01-01 | 聂愿愿 / Codex | Draft | Evidence types, counterevidence and decisions
+-->
 
-**Date**: YYYY-MM-DD
-**Owner**:
-**Status**: Draft / Reviewing / Locked
-**Source project / branch**:
-**Source commit / version**:
-**Related request / question**:
+# Research: 〈topic〉
+
+- **Date**: YYYY-MM-DD
+- **Version**: v0.1 · **Authors / owner**: 〈contributors and owner〉
+- **Status**: Draft / Reviewing / Locked
+- **Source project / branch**:
+- **Source commit / version**:
+- **Related request / question**:
 
 ## Revision History
 
 | Version | Date | Author | Summary |
 |---|---|---|---|
-| v0.1 | YYYY-MM-DD |  | Initial research draft. |
+| v0.1 | YYYY-MM-DD | 〈author〉 | Initial research draft. |
 
 ## 1. Summary
 
@@ -22,125 +27,62 @@
 
 ## 2. Scope
 
-**In scope**:
-
-- 
-
-**Out of scope**:
-
-- 
-
-**Assumptions**:
-
-- 
+- In scope: 〈users, scenarios and behavior to preserve〉
+- Out of scope: 〈questions excluded〉
+- Assumptions: 〈conditions the conclusion relies on〉
 
 ## 3. Method
 
-- Code / docs inspected:
-- Commands or queries used:
-- External references checked:
-- What was not verified:
+〈Full commit or release, coverage, commands, external material and unchecked areas. List baselines separately.〉
 
 ## 4. Research Body
 
-This is the main investigation content. Put the facts, mechanisms, evidence,
-and analysis here. Keep later sections for decision support and handoff.
-
 ### 4.1 Current State
 
-Describe how the system works today. Prefer concrete files, modules, APIs,
-commands, configs, data models, and runtime behavior.
-
-| Area / module | Current behavior | Evidence |
-|---|---|---|
-|  |  |  |
+〈Use a real scenario to show current behavior, impact and evidence locations.〉
 
 ### 4.2 Key Flow / Mechanism
 
-```text
-[entry point]
-  -> [module / component]
-  -> [state / side effect]
-```
-
-- Important behavior:
-- Boundary / ownership:
-- Runtime or operational notes:
+〈Trace entry to effect. Who guarantees what, under which conditions? What if this step is removed or reused?〉
 
 ### 4.3 Key Findings
 
-#### Finding 1: <title>
+#### F1: 〈testable claim; repeat as needed〉
 
-- Evidence:
-- Why it matters:
-- Confidence:
-
-#### Finding 2: <title>
-
-- Evidence:
-- Why it matters:
-- Confidence:
-
-#### Finding 3: <title>
-
-- Evidence:
-- Why it matters:
-- Confidence:
+- Basis: 〈label code facts, measurements, external experience, deductions and assumptions individually; cite source IDs〉
+- Limits: 〈counterexamples, conditions for local applicability and evidence that would disprove the claim〉
+- Estimates (optional): 〈workload, baseline, units, formula and assumptions; distinguish measurements, estimates and upper bounds. Check for double counting and shifted costs before claiming overall gains.〉
 
 ### 4.4 Gaps and Risks
 
-| Gap / risk | Impact | Evidence | Severity |
-|---|---|---|---|
-|  |  |  | High / Medium / Low |
+〈What evidence is missing, which decision does it affect and how serious is it?〉
 
 ## 5. Options / Directions
 
-| Option | Description | Best fit | Cost / risk | Recommendation |
-|---|---|---|---|---|
-| A |  |  |  |  |
-| B |  |  |  |  |
-| C |  |  |  |  |
+Compare only meaningful alternatives, including no change or simplification.
+
+| Approach | Conditions and guarantees | Basis for benefits | Cost and risk |
+|---|---|---|---|
+| 〈method〉 | 〈scope〉 | 〈relative to baseline〉 | 〈trade-off〉 |
 
 ## 6. Recommendation
 
-**Recommended direction**:
-
-**Why**:
-
-**What should go into design**:
-
-- 
-
-**What should stay out of design**:
-
-- 
+〈Why choose or reject each option? What could change the choice? State design scope and non-goals. Separate proposals from confirmed decisions.〉
 
 ## 7. Verification Requirements
 
-List the tests, checks, or manual verification that a future design /
-implementation must include.
-
-- Unit / component:
-- Integration / workflow:
-- End-to-end / operational:
-- Regression:
-- Negative / failure cases:
+〈For key assumptions give the minimum scenario, metric and conditions for support, rejection or uncertainty. Retain required checks; this does not authorize execution.〉
 
 ## 8. Open Questions
 
-- [ ] 
+- Q1: 〈question, blocked work and evidence needed〉. Retain the ID, decision, basis and limits after resolution.
 
 ## 9. Source Notes
 
-Use this section for traceability. Link local files, commits, docs, issues,
-papers, or external references. Include dates for time-sensitive sources.
-
-| Source | Date / version | Notes |
+| ID and link / path | Date, version or run | Claim supported and scope |
 |---|---|---|
-|  |  |  |
+| S1 · 〈source〉 | 〈baseline〉 | F1 · 〈explanation〉 |
 
 ## 10. Conclusion
 
-- Move to design: Yes / No
-- Design document to create:
-- Remaining research before implementation:
+Proceed to design / Verify first / Defer / Stop. 〈Missing evidence, next step or restart criteria. Locked finalizes research only.〉

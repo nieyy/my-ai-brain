@@ -1,3 +1,8 @@
+<!-- Template history (remove when drafting). Document versions start separately at v0.1.
+Unnumbered baseline (backfilled): a048264, 2026-12-27.
+v0.1 | 2027-01-01 | 聂愿愿 / Codex | Draft | Separate diagnosis and repair
+-->
+
 # RCA: \<observable symptom>
 
 > Save in `docs/rca/`. Cite the relevant run rather than copying the full log. See the [test report template](../templates/test-report-template-en.md).
@@ -7,7 +12,8 @@
 - **Version**: v0.1
 - **Document status**: Draft / Reviewing / Locked
 - **Component / module**: \<affected area>
-- **Issue status**: Investigating / Mitigated / Fixed
+- **Diagnosis**: Investigating / Confirmed / Original hypothesis ruled out / Inconclusive
+- **Repair**: Not implemented / Mitigated / Changed but unverified / Verified fix / No fix needed
 
 ## Revision History
 
@@ -53,7 +59,11 @@
 
 \<Why did existing tests, monitoring, or reviews miss the issue?>
 
+For each alternative state predictions, counterevidence and missing checks. Failure to reproduce is not disproof. Revise the diagnosis on contrary evidence, preserving prior findings and reasons.
+
 ## 5. Fix
+
+Identify paths sharing the failure mechanism and justify inclusion or exclusion. In section 6 separately verify the original trigger, related paths and safeguards; note gaps.
 
 - Mitigation: \<applied or proposed, effect, and conditions for reversal>
 - Permanent fix: \<which causal link each change removes; required safeguards and compatibility>

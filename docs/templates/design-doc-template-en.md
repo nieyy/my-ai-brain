@@ -1,16 +1,23 @@
-# Design: <topic>
+<!-- Template history (remove when drafting). Document versions start separately at v0.1.
+Unnumbered baseline (backfilled): a048264, 2026-12-27.
+v0.1 | 2027-01-01 | 聂愿愿 / Codex | Draft | Behavior contracts, phase exits and acceptance tiers
+-->
 
-**Date**: YYYY-MM-DD
-**Owner**:
-**Status**: Draft / Reviewing / Locked
-**Source project / branch**:
-**Related research / code walkthrough / review**:
+# Design: 〈topic〉
+
+- **Date**: YYYY-MM-DD
+- **Version**: v0.1 · **Authors / owner**: 〈contributors and owner〉
+- **Baseline and evidence**: 〈full commit, earlier checks and limits〉
+- **Verification report**: 〈same-task link or planned path〉
+- **Status**: Draft / Reviewing / Locked
+- **Source project / branch**:
+- **Related research / code walkthrough / review**:
 
 ## Revision History
 
 | Version | Date | Author | Summary |
 |---|---|---|---|
-| v0.1 | YYYY-MM-DD |  | Initial draft. |
+| v0.1 | YYYY-MM-DD | 〈author〉 | Initial draft. |
 
 ## 1. Summary
 
@@ -36,29 +43,16 @@
 
 ## 4. Candidate Options
 
-| Option | Core idea | Strengths | Weaknesses / Risks | Judgment |
-|---|---|---|---|---|
-| A |  |  |  |  |
-| B |  |  |  |  |
-| C |  |  |  |  |
+Compare only meaningful alternatives. Could the existing behavior, reuse or removal of a mechanism meet the same contract?
+
+| Option | Change and cost | Distinguishing scenario |
+|---|---|---|
+| 〈option〉 | 〈expected benefit, evidence and risks〉 | 〈observable difference〉 |
 
 ## 5. Decision
 
-**Chosen option**:
-
-**Why this option**:
-
-**Why the other options were rejected**:
-
-- A:
-- B:
-- C:
-
-**Consequences / trade-offs**:
-
-- What becomes simpler:
-- What becomes harder:
-- Follow-up decisions this may create:
+- Choice and rationale: 〈why this option and what would change the decision〉
+- Behavior contract: 〈guarantees on success, effects possible after errors or timeouts, compatibility and forbidden side effects〉
 
 ## 6. Detailed Design
 
@@ -108,115 +102,27 @@
 
 ## 7. Implementation and Verification Plan
 
-> Implementation and tests belong together. Keep each phase concrete enough that an AI Agent can implement, verify, and stop at the phase boundary without inventing scope.
+Shared constraints: 〈environment, prohibited actions, evidence〉. Repeat phases as needed. Continue within authorization when exit and next entry criteria hold; pause affected work on stop conditions. Locked means neither authorized nor passed.
 
-### Phase 1: <phase name>
+### Phase 1: 〈deliverable〉
 
-**Goal**:
-
-**Implementation scope**:
-
-- [ ] File / module:
-- [ ] File / module:
-
-**Data / migration changes**:
-
-- [ ] 
-
-**Agent instructions**:
-
-- Must follow:
-- Must not do:
-- Ask before deciding:
-
-**Verification for this phase**:
-
-- Automated tests:
-- Manual / workflow verification:
-- Regression checks:
-- Failure / edge-case checks:
-
-**Exit criteria**:
-
-- [ ] 
-
-### Phase 2: <phase name>
-
-**Goal**:
-
-**Implementation scope**:
-
-- [ ] File / module:
-- [ ] File / module:
-
-**Data / migration changes**:
-
-- [ ] 
-
-**Agent instructions**:
-
-- Must follow:
-- Must not do:
-- Ask before deciding:
-
-**Verification for this phase**:
-
-- Automated tests:
-- Manual / workflow verification:
-- Regression checks:
-- Failure / edge-case checks:
-
-**Exit criteria**:
-
-- [ ] 
-
-### Phase 3: <phase name>
-
-**Goal**:
-
-**Implementation scope**:
-
-- [ ] File / module:
-- [ ] File / module:
-
-**Data / migration changes**:
-
-- [ ] 
-
-**Agent instructions**:
-
-- Must follow:
-- Must not do:
-- Ask before deciding:
-
-**Verification for this phase**:
-
-- Automated tests:
-- Manual / workflow verification:
-- Regression checks:
-- Failure / edge-case checks:
-
-**Exit criteria**:
-
-- [ ] 
+- Scope: 〈prerequisites, modules, migrations and compatibility〉
+- Verification: 〈runnable commands or steps, expectations and acceptance IDs〉
+- Exit: 〈usable path, evidence required and next entry conditions〉
 
 ### Overall Acceptance
 
-| Acceptance area | What to verify | Command / method | Required before merge |
+Derive expectations from the contract. Which incorrect implementation could still pass? For example, a deduplicated list can hide double billing; check actual charges after a retry.
+
+| ID / input and timing | Action and path evidence | Expected outcome and failure criterion | Requirement and trigger evidence |
 |---|---|---|---|
-| Unit / component |  |  | Yes / No |
-| Integration / workflow |  |  | Yes / No |
-| End-to-end / operational |  |  | Yes / No |
-| Regression |  |  | Yes / No |
-| Rollback / compatibility |  |  | Yes / No |
+| A1 · 〈scenario〉 | 〈commands, fixtures or manual steps〉 | 〈observable result, threshold or forbidden effect〉 | Required / Conditional / Observation only |
 
-**Required test data / fixtures**:
+Required and triggered checks must pass. Unknown triggers remain open. Skipped, deferred or unsupported checks are not passes. Observations neither substitute for required checks nor block acceptance alone. Record results in the linked report.
 
-**Performance / scale checks**:
+### External Dependencies and Follow-up (if applicable)
 
-**Backward compatibility checks**:
-
-**Failure injection / negative tests**:
+〈Blocked step and how to verify resolution; separately list post-delivery actions, timing and checks.〉
 
 ## 8. Rollout and Rollback
 
@@ -235,12 +141,9 @@
 
 ## 10. AI Agent Handoff Checklist
 
-- [ ] The changed files/modules are named explicitly.
-- [ ] Each phase combines implementation scope, verification, and exit criteria.
-- [ ] Overall acceptance names required commands or manual checks.
-- [ ] Risky decisions are marked as "ask before deciding".
-- [ ] Non-goals are explicit enough to prevent scope creep.
+- [ ] Compare the actual revision to the baseline and check where earlier evidence still applies.
+- [ ] 〈Task-specific pitfalls, stop conditions and decisions requiring approval〉
 
 ## 11. Open Questions
 
-- [ ] 
+Pending decisions: 〈question and blocked phase; do not finalize a blocked design〉. Assumptions: 〈check ID and action if disproved〉.

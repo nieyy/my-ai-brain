@@ -1,5 +1,7 @@
 """Regression checks for the repository layout, independent of the working tree."""
 
+import os
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -115,6 +117,44 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(len(errors), 3)
         for name in ("guide-en.md:2:", "guide-en.md:3:", "sample-template-zh.md:1:"):
             self.assertIn(name, " ".join(errors))
+
+    def test_raw_evidence_and_similar_document_names(self):
+        rejected = [
+            "run.LOG.12.gz", "server.err.xz", "run.stdout.1", "run.stderr.zst",
+            "test.out.bz2", "perf.data", "perf-worker.data.old", "driver-events.jsonl",
+            "trace.tar.zst", "file.part-001", "file.part-001.gz", "worker.pid",
+            "worker.tmp", "mod.pyc", "backup.tar.xz", "backup.tar.bz2",
+        ]
+        for name in rejected:
+            with self.subTest(name=name):
+                self.assertTrue(validator.is_raw_evidence(name))
+        for name in ("log-review-zh.md", "perf.data.md", "fix.patch", "overview.png",
+                     "part-one-en.md", "report.log.patch"):
+            with self.subTest(name=name):
+                self.assertFalse(validator.is_raw_evidence(name))
+
+    def test_git_paths_are_not_quoted_or_split(self):
+        names = ["patches/回归 文件.patch", "docs/research/中文\n样本.log.1.gz"]
+        for name in names:
+            (self.root / name).touch()
+        # Do not inherit a caller's index or worktree (e.g. from a Git hook).
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        with patch.dict(os.environ, env, clear=True):
+            subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+            subprocess.run(["git", "add", "-f", "--", *names], cwd=self.root, check=True)
+            with patch.dict(os.environ, GIT_DIR=str(self.root / ".git"),
+                            GIT_WORK_TREE=str(self.root)):
+                self.assertCountEqual(validator.staged_files(), names)
+                errors = []
+                validator.validate_staged(self.root, errors)
+        self.assertEqual(len(errors), 1)
+        self.assertIn(repr(names[1]), errors[0])
+
+    def test_git_failure_is_not_an_empty_index(self):
+        errors = []
+        with patch.object(validator, "staged_files", side_effect=FileNotFoundError("git")):
+            validator.validate_staged(self.root, errors)
+        self.assertIn("cannot inspect staged files", errors[0])
 
     def test_staging_restrictions(self):
         rejected = ["logs/debug.log", "patches/archive.tar.gz", "secret.txt", "tmp/x.md"]

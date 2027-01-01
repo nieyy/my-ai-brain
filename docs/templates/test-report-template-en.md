@@ -1,3 +1,8 @@
+<!-- Template history (remove when drafting). Document versions start separately at v0.1.
+Unnumbered baseline (backfilled): a048264, 2026-12-27.
+v0.1 | 2027-01-01 | 聂愿愿 / Codex | Draft | Run checkpoints and acceptance tiers
+-->
+
 # Test Report: \<suite / case>
 
 > Save actual results in `docs/test-reports/`. If a separate plan exists, link the report from it. See the [test plan template](../templates/test-execution-plan-template-en.md).
@@ -6,7 +11,7 @@
 - **Authors**: \<actual human and AI contributors>
 - **Version**: v0.1
 - **Document status**: Draft / Reviewing / Locked
-- **Result**: PASS / FAIL / FLAKY / BLOCKED
+- **Result**: Pending / PASS / FAIL / FLAKY / BLOCKED
 - **Basis**: \<relative link to the plan, version executed, and case IDs; if no separate plan exists, cite the design's acceptance criteria>
 - **Branch / Commit**: \<source baseline and relevant uncommitted changes>
 - **Runtime identity**: \<build ID, artifact checksum or runtime version and how it was checked; mark unknowns, as a source revision alone is insufficient>
@@ -27,7 +32,21 @@
 - What blocks progress and which required checks remain:
 - Cleanup: \<settings restored, resources released, and outstanding actions>
 
+List requirement, trigger evidence and outcome by acceptance ID. PASS requires all required and triggered checks to pass. Unknown triggers, missing evidence and skips are not passes. Separate observations.
+
 ## 2. Run History
+
+### Current checkpoint (long jobs)
+
+Record one row per concurrent job at launch. Refresh on state change, interruption or handoff. Append history below; never overwrite first failures. Use verifiable redacted identifiers, not credentials.
+
+| Plan version / phase / case ID | Run ID / job identity and start | Checked at with zone / state | Logs and results | Completed / blocked | Deadline and remaining budget / next action |
+|---|---|---|---|---|---|
+| 〈version, phase, T01〉 | 〈run, job ID or process and start time〉 | 〈time and evidence〉 | 〈exit code and assertions〉 | 〈last completed step〉 | 〈no reset on resume〉 |
+
+Verify identity and logs on resume. Monitor running jobs, collect finished results and never restart or clean up unknown jobs. Update execution status without changing plan readiness.
+
+### Run details
 
 > Record each attempt separately. Retain the first failure and note changes in build, inputs, or environment. If a human intervention changed the run, record when, why, and the outcome. Document revisions are not runs.
 

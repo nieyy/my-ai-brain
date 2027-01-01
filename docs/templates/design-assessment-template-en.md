@@ -1,3 +1,8 @@
+<!-- Template history (remove when drafting). Document versions start separately at v0.1.
+Unnumbered baseline (backfilled): a048264, 2026-12-27.
+v0.1 | 2027-01-01 | 聂愿愿 / Codex | Draft | Revisions and rounds
+-->
+
 # Design Assessment: \<proposal>
 
 > Assess whether to adopt an existing proposal. File under `docs/reviews/`. Use an [adversarial review](../templates/adversarial-review-template-en.md) separately to explore failures from multiple perspectives.
@@ -46,6 +51,10 @@
 **Pending decisions**: \<only questions that affect the choice of design; write “None” if settled>
 
 ## 5. Feedback for the Author (Optional)
+
+Keep one report per design. Start a round only on explicit reviewer request or when a response, revision or new evidence after publication requires substantive review. Research, draft edits, partial sends and receipts only revise the document.
+
+Track round, design revision, issue ID and Draft / Final unsent / Sent unconfirmed / Publication confirmed. Preserve final and posted wording; pause if stale. Check the thread for missing receipts rather than sending twice. Recording does not authorize publication.
 
 - Round 1 · D1 · Unsent: \<self-contained feedback with the source section and a specific question>
 - If sent: \<retain the exact final wording, date and discussion link; record the author’s reply>

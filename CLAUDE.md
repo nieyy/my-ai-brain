@@ -77,6 +77,16 @@ remains in its corresponding source repository.
   Separate implemented, built, tested, and released. Mock results do not prove
   integration; a passing test alone does not establish cause.
 
+## Execution and recovery
+
+- Classify acceptance checks as required, conditional or observation only.
+  Unknown triggers remain open. Continue authorized, ready work without
+  pausing at each phase. Stop affected work at scope, safety or budget limits.
+- For long tests, checkpoint each job in test report section 2 at launch.
+  Resume by checking identity, logs and remaining budget; monitor active jobs,
+  collect finished results and never restart or clean up an unknown job.
+  Keep plan readiness, execution state and acceptance results distinct.
+
 ## Before finishing
 
 - Check that new files are in a semantically correct directory.

@@ -56,31 +56,35 @@ TEMPLATE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-template-(?:en|zh)\.md$")
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 LINK_RE = re.compile(r'\[[^\]\n]*\]\((<[^>\n]+>|[^\s)]+)(?:\s+"[^"]*")?\)')
 
-RAW_EXTENSIONS = {".err", ".log", ".out", ".tar", ".tgz", ".zip"}
-PATCH_ARCHIVE_EXTENSIONS = {".tar", ".tar.gz", ".tgz", ".zip"}
+RAW_SUFFIXES = (
+    ".tar", ".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tgz", ".zip",
+    ".pid", ".tmp", ".pyc",
+)
+RAW_LOG = re.compile(r"\.(?:log|err|out|stdout|stderr)(?:\.\d+)?(?:\.gz|\.xz|\.zst|\.bz2)?\Z")
+PERF_DATA = re.compile(r"perf(?:[-_.][\w.-]+)?\.data(?:\.old)?")
+FILE_PART = re.compile(r"\.part-\d+(?:\.|\Z)")
 MAX_STAGED_FILE_BYTES = 5 * 1024 * 1024
 SENSITIVE_NAME_PARTS = {"credential", "password", "passwd", "secret", "token"}
 IGNORED_TOP_LEVEL_FILE_SUFFIXES = {".bak", ".swp", ".tmp"}
 
 
-def run_git(args: list[str]) -> list[str]:
-    """Run a Git query, returning no results outside a usable repository."""
-    try:
-        output = subprocess.check_output(
-            ["git", *args], stderr=subprocess.DEVNULL, text=True
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return []
-    return [line for line in output.splitlines() if line]
-
-
 def staged_files() -> list[str]:
-    return run_git(["diff", "--cached", "--name-only", "--diff-filter=ACMRT"])
+    """Keep non-ASCII names and embedded newlines intact."""
+    output = subprocess.check_output(
+        ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"]
+    )
+    return [os.fsdecode(path) for path in output.split(b"\0") if path]
 
 
-def has_suffix(path: str, suffixes: set[str]) -> bool:
-    lower = path.lower()
-    return any(lower.endswith(suffix) for suffix in suffixes)
+def is_raw_evidence(name: str) -> bool:
+    name = name.lower()
+    return (
+        name.endswith(RAW_SUFFIXES)
+        or name == "driver-events.jsonl"
+        or RAW_LOG.search(name) is not None
+        or PERF_DATA.fullmatch(name) is not None
+        or FILE_PART.search(name) is not None
+    )
 
 
 def validate_root(root: Path, errors: list[str], warnings: list[str]) -> None:
@@ -195,7 +199,13 @@ def validate_docs(root: Path, errors: list[str], warnings: list[str]) -> None:
 
 
 def validate_staged(root: Path, errors: list[str]) -> None:
-    for path in staged_files():
+    try:
+        paths = staged_files()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        errors.append(f"cannot inspect staged files: {exc}")
+        return
+
+    for path in paths:
         parts = Path(path).parts
         if not parts:
             continue
@@ -207,14 +217,8 @@ def validate_staged(root: Path, errors: list[str]) -> None:
         if any(part in lower_name for part in SENSITIVE_NAME_PARTS):
             errors.append(f"staged file has a sensitive-looking name: {path}")
 
-        if path.startswith("logs/") and path != "logs/.gitkeep":
-            if has_suffix(path, RAW_EXTENSIONS | {".tar.gz"}):
-                errors.append(f"staged raw log or archive: {path}")
-
-        if path.startswith("patches/") and has_suffix(
-            path, PATCH_ARCHIVE_EXTENSIONS
-        ):
-            errors.append(f"staged patch archive; keep a text patch instead: {path}")
+        if is_raw_evidence(lower_name):
+            errors.append(f"staged raw evidence or archive: {path!r}")
 
         absolute_path = root / path
         if absolute_path.is_file() and absolute_path.stat().st_size > MAX_STAGED_FILE_BYTES:
